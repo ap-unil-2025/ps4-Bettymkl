@@ -23,7 +23,13 @@ def create_contact(name, phone, email=""):
     """
     # TODO: Implement this function
     # Return a dictionary with the contact information
-    pass
+    contact = {
+        'name': name,
+        'phone': phone
+    }
+    if email is not None and email != "":
+        contact['email'] = email
+    return contact
 
 
 def add_contact(contacts, name, phone, email=""):
@@ -51,7 +57,19 @@ def add_contact(contacts, name, phone, email=""):
     # 1. Create a contact using create_contact()
     # 2. Add it to the contacts list
     # 3. Return the contact
-    pass
+    if not isinstance(contacts, list):
+        print("Error: contacts must be a list")
+        return
+    for c in contacts:
+        if c['name'].lower() == name.lower():
+            # Met à jour les infos existantes
+            c['phone'] = phone
+            if email:
+                c['email'] = email
+            return
+    new_contact = create_contact(name, phone, email)
+    contacts.append(new_contact)
+       
 
 
 def find_contact_by_name(contacts, name):
@@ -73,7 +91,10 @@ def find_contact_by_name(contacts, name):
     # TODO: Implement this function
     # Loop through contacts and compare names (case-insensitive)
     # Hint: Use .lower() for case-insensitive comparison
-    pass
+    for c in contacts:
+        if c.get('name', '').lower() == name.lower():
+            return c
+    return None
 
 
 def search_contacts(contacts, search_term):
@@ -99,7 +120,14 @@ def search_contacts(contacts, search_term):
     # Find contacts where search_term appears in name OR phone
     # Use .lower() for case-insensitive search
     # Hint: Use 'in' operator to check if search_term is in the string
-    pass
+    term = str(search_term).lower()
+    results = []
+    for c in contacts:
+        name = c.get('name', '').lower()
+        phone = c.get('phone', '').lower()
+        if term in name or term in phone:
+            results.append(c)
+    return results
 
 
 def delete_contact(contacts, name):
@@ -124,7 +152,12 @@ def delete_contact(contacts, name):
     # Find the contact and remove it from the list
     # Return True if found and deleted, False otherwise
     # Hint: Use enumerate() to get index, then use .pop() to remove
-    pass
+    target = name.lower()
+    for i, c in enumerate(contacts):
+        if c.get('name', '').lower() == target:
+            contacts.pop(i)
+            return True
+    return False
 
 
 def count_contacts_with_email(contacts):
@@ -147,7 +180,11 @@ def count_contacts_with_email(contacts):
     """
     # TODO: Implement this function
     # Count contacts where email is not empty
-    pass
+    count = 0
+    for c in contacts:
+        if 'email' in c and c['email']:
+            count += 1
+    return count
 
 
 def get_all_phone_numbers(contacts):
@@ -171,7 +208,11 @@ def get_all_phone_numbers(contacts):
     # TODO: Implement this function
     # Extract phone number from each contact
     # Hint: Use list comprehension or a loop
-    pass
+    phones = []
+    for c in contacts:
+        if 'phone' in c:
+            phones.append(c['phone'])
+    return phones
 
 
 def sort_contacts_by_name(contacts):
@@ -196,7 +237,7 @@ def sort_contacts_by_name(contacts):
     # TODO: Implement this function
     # Use sorted() with a key function
     # Hint: sorted(contacts, key=lambda c: c['name'])
-    pass
+    return sorted(contacts, key=lambda c: c.get('name', '').lower())
 
 
 def contact_exists(contacts, name):
@@ -212,7 +253,8 @@ def contact_exists(contacts, name):
     """
     # TODO: Implement this function
     # Use find_contact_by_name and check if result is not None
-    pass
+    target = name.lower()
+    return any(c.get('name', '').lower() == target for c in contacts)
 
 
 # Test cases
